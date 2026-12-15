@@ -1,0 +1,140 @@
+.dash.others {
+  grid-template-columns: 1fr;
+}
+.card.others {
+  width: 50vw;
+}
+@media (max-width: 900px) {
+  .card.others {
+    width: 100vw;
+  }
+}
+.icon-input {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-top: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.icon-input .grow {
+  flex: 1;
+}
+.icon-input i:first-child {
+  color: var(--pri);
+}
+.icon-grid {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+.icon-grid input {
+  margin: 0;
+}
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 6px;
+  max-height: 180px;
+  overflow: auto;
+  margin-top: 8px;
+}
+.icons button {
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+.icons button:hover,
+.icons button.sel {
+  background: var(--pri);
+  border-color: var(--pri);
+  color: #fff;
+}
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.section-header h3 {
+  margin: 0;
+}
+td.actions {
+  text-align: right;
+}
+.field {
+  margin-bottom: 10px;
+}
+.field-label {
+  display: block;
+  font-weight: 500;
+}
+.icon-field {
+  position: relative;
+  cursor: pointer;
+}
+.icon-field input {
+  cursor: pointer;
+  padding-left: 38px;
+  padding-right: 34px;
+}
+.icon-preview {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--pri);
+}
+.icon-caret {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mut);
+  pointer-events: none;
+}
+.icon-search {
+  margin-bottom: 8px;
+}
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+  max-height: 190px;
+  overflow: auto;
+  padding: 8px;
+  margin-bottom: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.icon-option {
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+}
+.icon-option:hover {
+  border-color: var(--pri);
+  color: var(--pri);
+}
+.icon-option.selected {
+  background: var(--pri);
+  border-color: var(--pri);
+  color: #fff;
+}

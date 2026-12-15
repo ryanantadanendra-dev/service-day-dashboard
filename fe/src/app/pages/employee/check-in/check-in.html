@@ -1,0 +1,26 @@
+<h1>Check-in</h1><p class="sub">Scan the QR code at the activity location to record your arrival</p>
+<div class="dash">
+  <section class="card">
+    <h3>Scan QR code</h3>
+    <video #cameraPreview class="camera" [hidden]="!isScanning" playsinline [muted]="true"></video>
+    @if (!isScanning) { <button class="btn" (click)="startScanner()"><i class="fa-solid fa-camera"></i> Open camera</button> }
+    @else { <button class="btn ghost" (click)="stopScanner()">Stop camera</button> }
+    <p class="meta hint">Camera not available? Paste the check-in link or code:</p>
+    <form class="bar" (ngSubmit)="submitCheckIn(manualCode)">
+      <input name="manualCode" placeholder="Check-in code or link" [(ngModel)]="manualCode" required>
+      <button class="btn" [disabled]="isSubmitting">{{ isSubmitting ? 'Checking in...' : 'Check in' }}</button>
+    </form>
+  </section>
+  <section class="card tbl">
+    <h3>My activities</h3>
+    <table>
+      <thead><tr><th>Activity</th><th>Date</th><th>Status</th><th>Checked in</th></tr></thead>
+      <tbody>
+        @for (row of myCheckInRows(); track row.registration.id) {
+          <tr><td>{{ row.activity.title }}</td><td>{{ row.activity.activityDate | date: 'dd MMM yyyy' }}</td><td><span [class]="'badge ' + row.registration.status">{{ row.registration.status }}</span></td>
+          <td>{{ row.registration.checkedInAt ? (row.registration.checkedInAt | date: 'dd MMM HH:mm') : '-' }}</td></tr>
+        } @empty { <tr><td colspan="4">You have no active registrations.</td></tr> }
+      </tbody>
+    </table>
+  </section>
+</div>

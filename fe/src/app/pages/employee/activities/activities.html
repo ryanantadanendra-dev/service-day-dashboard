@@ -1,0 +1,41 @@
+<h1>Activities</h1><p class="sub">Choose a Service Day activity</p>
+<div class="tools"><div class="l">
+  <input class="search" placeholder="Search activity..." [ngModel]="searchText()" (ngModelChange)="searchText.set($event)">
+  <select [ngModel]="selectedCategoryId()" (ngModelChange)="selectedCategoryId.set(+$event)"><option [ngValue]="0">All categories</option>@for (category of categories(); track category.id) {<option [ngValue]="category.id">{{ category.name }}</option>}</select>
+  <select [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)"><option value="date">Sort by date</option><option value="slots">Sort by slots left</option></select>
+</div></div>
+<div class="grid">
+  @for (activity of filteredActivities(); track activity.id) {
+    <article class="card">
+      @if (activity.imageUrl) { <img class="banner" [src]="activity.imageUrl" alt=""> } @else { <div class="banner"><i [class]="'fa-solid ' + activity.categoryIcon"></i></div> }
+      <span [class]="'badge ' + activity.statusLabel">{{ activity.statusLabel }}</span>
+      <h3>{{ activity.title }}</h3>
+      <div class="meta"><span><i class="fa-solid fa-building"></i> {{ activity.ngoName }}</span><span><i class="fa-regular fa-calendar"></i> {{ activity.activityDate | date: 'dd MMM yyyy' }}</span><span><i class="fa-solid fa-location-dot"></i> {{ activity.location }}</span></div>
+      <div class="prog"><i [style.width.%]="activity.participants / activity.totalSlots * 100"></i></div>
+      <small>{{ activity.participants }}/{{ activity.totalSlots }} participants - <b>{{ activity.availableSlots }}</b> slots left</small><br><small>Cut-off: {{ activityService.getCutoffText(activity) }}</small><br><br>
+      <button class="btn sm" (click)="selectedActivityId.set(activity.id)">View detail</button>
+    </article>
+  } @empty { <p>No activities found.</p> }
+</div>
+@if (selectedActivity(); as activity) {
+  <div class="modal" (click)="selectedActivityId.set(0)">
+    <div role="dialog" (click)="$event.stopPropagation()">
+      @if (activity.imageUrl) { <img class="banner" [src]="activity.imageUrl" alt=""> } @else { <div class="banner"><i [class]="'fa-solid ' + activity.categoryIcon"></i></div> }
+      <h2>{{ activity.title }}</h2><p>{{ activity.description }}</p>
+      <div class="meta">
+        <span>NGO: {{ activity.ngoName }}</span>
+        <span>{{ activity.activityDate | date: 'EEEE, dd MMM yyyy' }}, {{ activity.startTime }} - {{ activity.endTime }}</span>
+        <span>{{ activity.location }}</span>
+        <span>Participants: <b>{{ activity.participants }}</b> / {{ activity.totalSlots }} (slots left: <b>{{ activity.availableSlots }}</b>)</span>
+        <span>Registration cut-off: {{ activityService.getCutoffText(activity) }}</span>
+      </div>
+      @if (activityService.hasUserRegistered(authService.user()!.id!, activity.id)) { <p class="badge Approved">You are registered</p> }
+      @else if (!activity.isOpenForRegistration) { <p class="badge Closed">Registration Closed</p> }
+      <label>Notes (allergy, shirt size, etc.)<textarea name="registrationNotes" [(ngModel)]="registrationNotes" rows="2"></textarea></label>
+      <div class="row">
+        <button class="btn ghost" (click)="selectedActivityId.set(0)">Close</button>
+        <button class="btn" [disabled]="isRegistering || !activity.isOpenForRegistration || activityService.hasUserRegistered(authService.user()!.id!, activity.id)" (click)="register(activity)">{{ isRegistering ? 'Registering...' : 'Register' }}</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,74 @@
+<h1>Check-ins</h1><p class="sub">Generate QR codes, monitor arrivals live and verify attendance</p>
+<div class="tools">
+  <div class="l"><select [ngModel]="currentActivity()?.id" (ngModelChange)="selectedActivityId.set(+$event)">@for (activity of activities(); track activity.id) {<option [ngValue]="activity.id">{{ activity.title }}</option>}</select></div>
+  @if (currentActivity(); as activity) { <button class="btn ghost" (click)="checkInService.downloadAttendanceReport(activity)">Download attendance report (CSV)</button> }
+</div>
+
+@if (currentActivity(); as activity) {
+  <section class="stats">
+    <div class="card"><i class="fa-solid fa-user-check"></i><b>{{ summary()?.registered }}</b><span>Registered</span></div>
+    <div class="card"><i class="fa-solid fa-qrcode"></i><b>{{ summary()?.checkedIn }}</b><span>Checked in</span></div>
+    <div class="card"><i class="fa-solid fa-clipboard-check"></i><b>{{ summary()?.attended }}</b><span>Attendance verified</span></div>
+    <div class="card"><i class="fa-solid fa-person-walking"></i><b>{{ summary()?.notArrived }}</b><span>Not arrived yet</span></div>
+  </section>
+
+  <div class="dash">
+    <section class="card qr-card">
+      <h3>Check-in QR code</h3>
+      @if (qrImageUrl()) {
+        <img class="qr-image" [src]="qrImageUrl()" alt="QR code for checking in to {{ activity.title }}">
+        <div class="code-box"><span>Check-in code</span><strong>{{ checkInService.formatCode(activity.checkInCode!) }}</strong></div>
+        <p class="meta"><span class="qr-link">{{ qrLink() }}</span></p>
+        <div class="actions-left"><a class="btn" [href]="qrImageUrl()" [download]="'checkin-qr.png'">Download PNG</a> <button class="btn ghost" (click)="generateQrCode(activity)">Regenerate</button></div>
+      } @else {
+        <p class="meta">No QR code has been generated for this activity yet.</p>
+        <button class="btn" (click)="generateQrCode(activity)">Generate QR code</button>
+      }
+      <label class="switch"><input type="checkbox" name="allowAnyDay" [ngModel]="settingsService.current().allowCheckInAnyDay" (ngModelChange)="setAllowCheckInAnyDay($event)"><span class="track"></span><span class="switch-text">Allow check-in outside the activity day (for testing)</span></label>
+    </section>
+
+    <section class="card tbl">
+      <div class="live-header"><h3>Arrivals</h3><span class="live"><i class="fa-solid fa-circle"></i> Live</span></div>
+      <table>
+        <thead><tr><th>Employee</th><th>Status</th><th>Checked in</th><th></th></tr></thead>
+        <tbody>
+          @for (row of attendanceRows(); track row.registration.id) {
+            <tr>
+              <td>{{ row.user?.name }}</td>
+              <td><span [class]="'badge ' + row.registration.status">{{ row.registration.status }}</span></td>
+              <td>{{ row.registration.checkedInAt ? (row.registration.checkedInAt | date: 'dd MMM HH:mm') : 'Not yet' }}</td>
+              <td><button class="btn sm" [disabled]="!row.registration.checkedInAt || row.registration.status === 'Attended'" (click)="verifyAttendance(row.registration)">Verify attendance</button></td>
+            </tr>
+          } @empty { <tr><td colspan="4">No employees are registered for this activity (0).</td></tr> }
+        </tbody>
+      </table>
+    </section>
+  </div>
+}
+
+<section class="card tbl">
+  <div class="live-header"><h3>Check-in codes</h3></div>
+  <p class="meta">Employees can type one of these codes on their Check-in page instead of scanning the QR code.</p>
+  <table>
+    <thead><tr><th>Activity</th><th>Date</th><th>Code</th><th></th></tr></thead>
+    <tbody>
+      @for (row of codeRows(); track row.activity.id) {
+        <tr><td>{{ row.activity.title }}</td><td>{{ row.activity.activityDate | date: 'dd MMM yyyy' }}</td>
+        <td>@if (row.code) {<span class="code-chip">{{ row.code }}</span>} @else {<span class="meta">Not generated</span>}</td>
+        <td>@if (row.code) {<button class="btn sm ghost" (click)="copyCode(row.code)">Copy</button> <button class="btn sm ghost" (click)="generateQrCode(row.activity)">Regenerate</button>} @else {<button class="btn sm" (click)="generateQrCode(row.activity)">Generate</button>}</td></tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+<section class="card tbl">
+  <div class="live-header"><h3>Post-event overview</h3><button class="btn ghost" (click)="checkInService.downloadSummaryReport()">Download overview (CSV)</button></div>
+  <table>
+    <thead><tr><th>Activity</th><th>Date</th><th>Registered</th><th>Checked in</th><th>Verified</th><th>Not arrived</th><th>Attendance rate</th></tr></thead>
+    <tbody>
+      @for (row of overviewRows(); track row.activity.id) {
+        <tr><td>{{ row.activity.title }}</td><td>{{ row.activity.activityDate | date: 'dd MMM yyyy' }}</td><td>{{ row.summary.registered }}</td><td>{{ row.summary.checkedIn }}</td><td>{{ row.summary.attended }}</td><td>{{ row.summary.notArrived }}</td><td>{{ row.summary.attendanceRate }}%</td></tr>
+      }
+    </tbody>
+  </table>
+</section>

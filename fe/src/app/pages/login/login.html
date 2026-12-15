@@ -1,0 +1,40 @@
+<div class="lg">
+  <div class="lg-card">
+    <div
+      class="lg-img"
+      style="background-image: url(assets/images/login.jpg)"
+    ></div>
+    <form class="lg-form" (ngSubmit)="submitLogin()">
+      <h2>Login To Your Account</h2>
+      <div>
+        <label
+          >Email<input
+            name="email"
+            type="email"
+            placeholder="Input your email..."
+            [(ngModel)]="email"
+            required
+        /></label>
+        <label
+          >Password
+          <span class="pw">
+            <input
+              name="password"
+              [type]="isPasswordVisible ? 'text' : 'password'"
+              placeholder="Input your password..."
+              [(ngModel)]="password"
+              required
+            />
+            <i
+              [class]="'fa-regular ' + (isPasswordVisible ? 'fa-eye-slash' : 'fa-eye')"
+              (click)="isPasswordVisible = !isPasswordVisible"
+            ></i>
+          </span>
+        </label>
+      </div>
+      <button class="btn" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Signing in...' : 'Login' }}
+      </button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,6 @@
+.head{margin-bottom:10px}
+.head h3{margin:0}
+.head select{width:auto;padding:4px 10px;border:1px solid var(--pri);color:var(--pri);font-weight:600;font-size:12px;border-radius:8px;margin-top:20px}
+.chartbox{position:relative;height:190px;width:30vw;margin-top:20px;padding:0}
+@media (max-width:900px){.chartbox{width:100vw}}
+@media (max-width:700px){.chartbox{width:70vw}}

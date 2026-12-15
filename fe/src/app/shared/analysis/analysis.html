@@ -1,0 +1,9 @@
+<aside class="card">
+  <h3>Analysis</h3>
+  <div class="an"><i class="fa-solid fa-calendar-check"></i><div><b>{{ metrics().activeActivities }}</b><span>Active activities</span></div></div>
+  <div class="an">
+    <i [class]="'fa-solid ' + (mode === 'admin' ? 'fa-user-plus' : 'fa-calendar-day')"></i>
+    <div><b>{{ mode === 'admin' ? metrics().applicantsThisMonth : metrics().activitiesThisMonth }}</b><span>{{ mode === 'admin' ? 'Employees applied this month' : 'Activities this month' }}</span></div>
+  </div>
+  <div class="an"><i class="fa-solid fa-percent"></i><div><b>{{ metrics().participationPercent }}%</b><span>Employees participating</span></div></div>
+</aside>

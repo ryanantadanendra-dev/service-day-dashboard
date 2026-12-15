@@ -1,0 +1,19 @@
+<h1>Participant Monitoring</h1>
+<div class="tools"><div class="l">
+  <select [ngModel]="currentActivityId()" (ngModelChange)="selectedActivityId.set(+$event)">@for (activity of activities(); track activity.id) {<option [ngValue]="activity.id">{{ activity.title }}</option>}</select>
+  <select [ngModel]="departmentFilterId()" (ngModelChange)="departmentFilterId.set(+$event)"><option [ngValue]="0">All departments</option>@for (department of departments(); track department.id) {<option [ngValue]="department.id">{{ department.name }}</option>}</select>
+</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" (click)="remindParticipants()">Remind participants</button><button class="btn" (click)="inviteOtherEmployees()">Invite other employees</button></div>
+</div>
+<p class="sub">Participants in this activity: <b>{{ participantCount() }}</b></p>
+<section class="card tbl"><table>
+  <thead><tr><th>Name</th><th>Department</th><th>Registered</th><th>Notes</th><th>Status</th></tr></thead>
+  <tbody>
+    @for (registration of visibleRegistrations(); track registration.id) {
+      <tr>
+        <td>{{ registration.userName }}</td><td>{{ registration.departmentName }}</td>
+        <td>{{ registration.registeredAt | date: 'dd MMM yyyy HH:mm' }}</td><td>{{ registration.notes || '-' }}</td>
+        <td><select [ngModel]="registration.status" (ngModelChange)="changeStatus(registration, $event)"><option>Pending</option><option>Approved</option><option>Rejected</option><option>Attended</option><option>Cancelled</option></select></td>
+      </tr>
+    } @empty { <tr><td colspan="5">No participants have applied to this activity (0).</td></tr> }
+  </tbody></table></section>

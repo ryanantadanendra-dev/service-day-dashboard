@@ -1,0 +1,85 @@
+<h1>Communication</h1>
+<p class="sub">Reminder schedule, broadcast messages and NGO notifications</p>
+
+<div class="tiles">
+  <button type="button" class="tile" (click)="openScheduleForm()">
+    <i class="fa-regular fa-calendar-days"></i>
+    <h2>Reminder schedule</h2>
+    <p>Create a schedule to remind employees about activities</p>
+  </button>
+  <button type="button" class="tile" (click)="openBroadcastForm()">
+    <i class="fa-solid fa-bullhorn"></i>
+    <h2>Broadcast message</h2>
+    <p>Send a message to employees, activity participants or NGO partners</p>
+  </button>
+</div>
+
+<section class="card tbl history">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" [class.active]="activeTab() === 'schedules'" (click)="activeTab.set('schedules')">Reminder schedules</button>
+    <button type="button" role="tab" [class.active]="activeTab() === 'reminders'" (click)="activeTab.set('reminders')">Sent reminders</button>
+    <button type="button" role="tab" [class.active]="activeTab() === 'broadcasts'" (click)="activeTab.set('broadcasts')">Broadcasts</button>
+  </div>
+  @if (activeTab() === 'schedules') {
+    <table><thead><tr><th>Activity</th><th>Reminders</th><th>Last-slots alert</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      @for (schedule of schedules(); track schedule.id) {
+        <tr><td>{{ schedule.targetName }}</td><td>{{ schedule.intervalDays.join(', ') }} day(s) before</td><td>{{ schedule.lastSlotsThreshold }} slot(s) or fewer</td>
+        <td><span [class]="'badge ' + (schedule.isEnabled ? 'Open' : 'Closed')">{{ schedule.isEnabled ? 'Enabled' : 'Disabled' }}</span></td>
+        <td><button class="btn sm ghost" (click)="openScheduleForm(schedule)">Edit</button> <button class="btn sm dark" (click)="deleteSchedule(schedule)">Delete</button></td></tr>
+      } @empty { <tr><td colspan="5">No reminder schedules yet. Activities without a schedule get no automatic reminders.</td></tr> }
+    </tbody></table>
+  }
+  @if (activeTab() === 'reminders') {
+    <table><thead><tr><th>Sent</th><th>Activity</th><th>Type</th><th>Recipients</th></tr></thead><tbody>
+      @for (log of latestReminderLogs(); track log.id) { <tr><td>{{ log.sentAt | date: 'dd MMM HH:mm' }}</td><td>{{ log.activityTitle }}</td><td>{{ triggerLabel(log) }}</td><td>{{ log.recipientCount }}</td></tr> }
+      @empty { <tr><td colspan="4">No reminders have been sent yet.</td></tr> }
+    </tbody></table>
+  }
+  @if (activeTab() === 'broadcasts') {
+    <table><thead><tr><th>Sent</th><th>Title</th><th>Audience</th><th>Recipients</th><th>By</th></tr></thead><tbody>
+      @for (broadcast of latestBroadcasts(); track broadcast.id) { <tr><td>{{ broadcast.createdAt | date: 'dd MMM HH:mm' }}</td><td>{{ broadcast.title }} @if (broadcast.isUrgent) {<span class="badge Rejected">Urgent</span>}</td><td>{{ audienceLabel(broadcast.audience) }}</td><td>{{ broadcast.recipientCount }}</td><td>{{ broadcast.sentBy }}</td></tr> }
+      @empty { <tr><td colspan="5">No broadcasts yet.</td></tr> }
+    </tbody></table>
+  }
+</section>
+
+@if (scheduleForm) {
+  <div class="modal" (click)="scheduleForm = null">
+    <form (click)="$event.stopPropagation()" (ngSubmit)="saveSchedule()">
+      <h2>{{ scheduleForm.id ? 'Edit' : 'Add' }} reminder schedule</h2>
+      <label>Activity
+        <select name="activityId" [(ngModel)]="scheduleForm.activityId">
+          <option [ngValue]="0">All activities (default)</option>
+          @for (activity of activities(); track activity.id) { <option [ngValue]="activity.id">{{ activity.title }} - {{ activity.activityDate }}</option> }
+        </select>
+      </label>
+      <span class="field-label">Send a reminder this many days before the activity</span>
+      <div class="chips">
+        @for (days of scheduleForm.intervalDays; track days) { <span class="chip">{{ days }} day(s) <button type="button" (click)="removeInterval(days)" [attr.aria-label]="'Remove ' + days + ' day interval'">&times;</button></span> }
+        @empty { <span class="meta">No intervals yet.</span> }
+      </div>
+      <div class="bar"><input type="number" min="0" name="newIntervalDays" placeholder="Days before (e.g. 7)" [(ngModel)]="newIntervalDays" (keydown.enter)="$event.preventDefault(); addInterval()"><button type="button" class="btn ghost" (click)="addInterval()">Add interval</button></div>
+      <label>Highlight "last slots" when this many slots or fewer remain<input type="number" min="1" name="lastSlotsThreshold" [(ngModel)]="scheduleForm.lastSlotsThreshold" required></label>
+      <label class="switch"><input type="checkbox" name="isEnabled" [(ngModel)]="scheduleForm.isEnabled"><span class="track"></span><span class="switch-text">Send automatic reminders to registered employees and NGOs</span></label>
+      <div class="row"><button type="button" class="btn ghost" (click)="scheduleForm = null">Cancel</button><button class="btn">Save schedule</button></div>
+    </form>
+  </div>
+}
+
+@if (broadcastForm) {
+  <div class="modal" (click)="broadcastForm = null">
+    <form (click)="$event.stopPropagation()" (ngSubmit)="sendBroadcast()">
+      <h2>Broadcast message</h2>
+      <label>Send to
+        <select name="audience" [(ngModel)]="broadcastForm.audience"><option value="employees">All employees</option><option value="participants">Participants of one activity</option><option value="ngos">All NGO partners</option></select>
+      </label>
+      @if (broadcastForm.audience === 'participants') {
+        <label>Activity<select name="broadcastActivityId" [(ngModel)]="broadcastForm.activityId"><option [ngValue]="null">Choose an activity</option>@for (activity of activities(); track activity.id) {<option [ngValue]="activity.id">{{ activity.title }}</option>}</select></label>
+      }
+      <label>Title<input name="title" [(ngModel)]="broadcastForm.title" required></label>
+      <label>Message<textarea name="message" rows="3" [(ngModel)]="broadcastForm.message" required></textarea></label>
+      @if (broadcastForm.audience !== 'ngos') { <label class="switch"><input type="checkbox" name="isUrgent" [(ngModel)]="broadcastForm.isUrgent"><span class="track"></span><span class="switch-text">Mark as urgent</span></label> }
+      <div class="row"><button type="button" class="btn ghost" (click)="broadcastForm = null">Cancel</button><button class="btn" [disabled]="isSending">{{ isSending ? 'Sending...' : 'Send broadcast' }}</button></div>
+    </form>
+  </div>
+}

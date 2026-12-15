@@ -1,0 +1,95 @@
+.lg {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+}
+.lg::before {
+  content: "";
+  position: absolute;
+  left: -16vw;
+  top: -12vh;
+  width: 58vw;
+  height: 130vh;
+  background: var(--pri);
+  border-radius: 0 55% 45% 0;
+}
+.lg-card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  max-width: 820px;
+  padding: 0;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(12, 12, 10, 0.18);
+}
+.lg-img {
+  min-height: 440px;
+  border-radius: 8px;
+  background: var(--pri) center/cover no-repeat;
+}
+.lg-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 8px 12px 8px 0;
+}
+.lg-form h2 {
+  font-size: 18px;
+  margin-bottom: 22px;
+}
+.lg-form label {
+  width: 100%;
+}
+.lg-form input {
+  height: 40px;
+  border: 1px solid var(--pri);
+  max-width: 100%;
+}
+.lg-form .btn {
+  width: 100%;
+  height: 42px;
+  margin-top: 10px;
+}
+.pw {
+  position: relative;
+  display: block;
+}
+.pw input {
+  padding-right: 38px;
+}
+.pw i {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-35%);
+  color: var(--pri);
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .lg-card {
+    padding: 0;
+    grid-template-columns: 1fr;
+    max-width: 420px;
+    gap: 16px;
+  }
+  .lg-img {
+    min-height: 200px;
+  }
+  .lg-form {
+    padding: 15px;
+  }
+  .lg::before {
+    left: -40vw;
+    width: 100vw;
+    height: 70vh;
+  }
+}

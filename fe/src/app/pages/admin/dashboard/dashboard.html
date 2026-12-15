@@ -1,0 +1,28 @@
+<h1>Dashboard</h1><p class="sub">Overview of Service Day participation</p>
+<section class="stats">
+  <div class="card"><i class="fa-solid fa-calendar-check"></i><b>{{ overview()?.summary?.totalActivities ?? 0 }}</b><span>Total activities</span></div>
+  <div class="card"><i class="fa-solid fa-ticket"></i><b>{{ overview()?.summary?.slotsOffered ?? 0 }}</b><span>Slots offered</span></div>
+  <div class="card"><i class="fa-solid fa-user-check"></i><b>{{ overview()?.summary?.slotsTaken ?? 0 }}</b><span>Slots taken</span></div>
+  <div class="card"><i class="fa-solid fa-hourglass-half"></i><b>{{ overview()?.summary?.slotsRemaining ?? 0 }}</b><span>Slots remaining</span></div>
+</section>
+<div class="dash">
+  <section class="card">
+    <div class="head"><h3>Participation statistic (%)</h3>
+      <select [ngModel]="selectedYear()" (ngModelChange)="selectedYear.set(+$event)">@for (year of availableYears; track year) {<option [value]="year">{{ year }}</option>}</select>
+    </div>
+    <div class="chartbox"><canvas #participationCanvas></canvas></div>
+  </section>
+  <app-analysis mode="admin" />
+</div>
+<section class="card tbl" style="margin-top:16px">
+  <h3>Employee distribution across NGOs</h3>
+  <table>
+    <thead><tr><th>NGO</th><th>Activities</th><th>Slots offered</th><th>Participants</th><th>Slots remaining</th><th>Share of participants</th></tr></thead>
+    <tbody>
+      @for (row of overview()?.ngoDistribution ?? []; track row.ngoId) {
+        <tr><td>{{ row.name }}</td><td>{{ row.activityCount }}</td><td>{{ row.slotsOffered }}</td><td>{{ row.participants }}</td><td>{{ row.slotsRemaining }}</td>
+        <td><div class="prog"><i [style.width.%]="row.sharePercent"></i></div>{{ row.sharePercent }}%</td></tr>
+      }
+    </tbody>
+  </table>
+</section>

@@ -1,0 +1,29 @@
+<h1>My Registrations</h1><p class="sub">Change or withdraw until the registration cut-off</p>
+<section class="card tbl"><table>
+  <thead><tr><th>Activity</th><th>Date</th><th>Cut-off</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+    @for (registration of myRegistrations(); track registration.id) {
+      <tr>
+        <td>{{ registration.activityTitle }}</td><td>{{ registration.activityDate | date: 'dd MMM yyyy' }}</td><td>{{ activityService.getCutoffText(registration) }}</td>
+        <td><span [class]="'badge ' + registration.status">{{ registration.status }}</span></td>
+        <td><button class="btn sm ghost" [disabled]="!registration.canEdit" (click)="openChangeForm(registration)">Change</button> <button class="btn sm ghost" [disabled]="!registration.canEdit" (click)="cancelRegistration(registration)">Cancel</button></td>
+      </tr>
+    } @empty { <tr><td colspan="5">No registrations yet.</td></tr> }
+  </tbody></table></section>
+
+@if (changingRegistration(); as registration) {
+  <div class="modal" (click)="changingRegistration.set(null)">
+    <form (click)="$event.stopPropagation()" (ngSubmit)="confirmChange()">
+      <h2>Change activity</h2>
+      <p class="meta">Current activity: <b>{{ registration.activityTitle }}</b>. Your registration becomes Pending again after the change.</p>
+      <label>New activity
+        <select name="newActivityId" [(ngModel)]="newActivityId" required>
+          <option [ngValue]="0">Choose an activity</option>
+          @for (activity of availableActivitiesForChange(); track activity.id) { <option [ngValue]="activity.id">{{ activity.title }} - {{ activity.activityDate | date: 'dd MMM' }} ({{ activity.availableSlots }} slots left)</option> }
+        </select>
+      </label>
+      @if (!availableActivitiesForChange().length) { <p class="meta">No other activity is available right now.</p> }
+      <div class="row"><button type="button" class="btn ghost" (click)="changingRegistration.set(null)">Cancel</button><button class="btn" [disabled]="!newActivityId || isChanging">{{ isChanging ? 'Changing...' : 'Change activity' }}</button></div>
+    </form>
+  </div>
+}

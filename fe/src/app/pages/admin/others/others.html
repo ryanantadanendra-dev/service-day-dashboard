@@ -1,0 +1,141 @@
+<h1>Others</h1>
+<p class="sub">Departments and activity categories</p>
+<div class="dash others">
+  <section class="card others">
+    <div class="section-header">
+      <h3>Departments</h3>
+      <button class="btn" (click)="openDepartmentForm()">Add department</button>
+    </div>
+    <div class="tbl">
+      <table>
+        <tbody>
+          @for (department of departments(); track department.id) {
+          <tr>
+            <td>{{ department.name }}</td>
+            <td class="actions">
+              <button
+                class="btn sm ghost"
+                (click)="openDepartmentForm(department)"
+              >
+                Edit
+              </button>
+              <button
+                class="btn sm dark"
+                (click)="deleteDepartment(department)"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td>No departments yet.</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card others">
+    <div class="section-header">
+      <h3>Categories</h3>
+      <button class="btn" (click)="openCategoryForm()">Add category</button>
+    </div>
+    <div class="tbl">
+      <table>
+        <tbody>
+          @for (category of categories(); track category.id) {
+          <tr>
+            <td>
+              <i [class]="'fa-solid ' + category.icon"></i> {{ category.name }}
+            </td>
+            <td class="actions">
+              <button class="btn sm ghost" (click)="openCategoryForm(category)">
+                Edit
+              </button>
+              <button class="btn sm dark" (click)="deleteCategory(category)">
+                Delete
+              </button>
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td>No categories yet.</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+@if (departmentForm) {
+<div class="modal" (click)="departmentForm = null">
+  <form (click)="$event.stopPropagation()" (ngSubmit)="saveDepartment()">
+    <h2>{{ departmentForm.id ? 'Edit' : 'Add' }} department</h2>
+    <label
+      >Department name<input
+        name="departmentName"
+        [(ngModel)]="departmentForm.name"
+        required
+    /></label>
+    <div class="row">
+      <button type="button" class="btn ghost" (click)="departmentForm = null">
+        Cancel</button
+      ><button class="btn">Save</button>
+    </div>
+  </form>
+</div>
+} @if (categoryForm) {
+<div class="modal" (click)="categoryForm = null">
+  <form (click)="$event.stopPropagation()" (ngSubmit)="saveCategory()">
+    <h2>{{ categoryForm.id ? 'Edit' : 'Add' }} category</h2>
+    <label
+      >Category name<input
+        name="categoryName"
+        [(ngModel)]="categoryForm.name"
+        required
+    /></label>
+    <div class="field">
+      <span class="field-label">Icon</span>
+      <div class="icon-field" (click)="isIconPickerOpen = !isIconPickerOpen">
+        @if (categoryForm.icon) {
+        <i [class]="'fa-solid ' + categoryForm.icon + ' icon-preview'"></i> }
+        <input
+          name="categoryIcon"
+          [value]="categoryForm.icon"
+          readonly
+          placeholder="Click to choose an icon"
+        />
+        <i class="fa-solid fa-chevron-down icon-caret"></i>
+      </div>
+    </div>
+    @if (isIconPickerOpen) {
+    <input
+      class="icon-search"
+      name="iconSearch"
+      placeholder="Search icon..."
+      [(ngModel)]="iconSearchText"
+    />
+    <div class="icon-grid">
+      @for (icon of visibleIcons; track icon) {
+      <button
+        type="button"
+        class="icon-option"
+        [class.selected]="icon === categoryForm.icon"
+        [title]="icon"
+        (click)="selectIcon(icon)"
+      >
+        <i [class]="'fa-solid ' + icon"></i>
+      </button>
+      } @empty { <span class="sub">No icon found.</span> }
+    </div>
+    }
+    <div class="row">
+      <button type="button" class="btn ghost" (click)="categoryForm = null">
+        Cancel</button
+      ><button class="btn">Save</button>
+    </div>
+  </form>
+</div>
+}

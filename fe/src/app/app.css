@@ -1,0 +1,11 @@
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;z-index:99}
+.toast.err{background:#b3261e}
+.okbox{text-align:center}
+.okbox i{font-size:54px;color:var(--pri);margin-bottom:8px}
+@keyframes toast-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.toast{animation:toast-in .25s ease-out}
+.toast.info{bottom:76px;border-left:4px solid var(--pri)}
+.toast.info i{color:var(--pri);margin-right:6px}
+.okbox{position:relative;overflow:hidden}
+.okbox .timer{position:absolute;left:0;bottom:0;width:100%;height:4px;background:var(--pri);transform-origin:left;animation:timer-shrink 5s linear forwards}
+@keyframes timer-shrink{to{transform:scaleX(0)}}

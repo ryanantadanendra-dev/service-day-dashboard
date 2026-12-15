@@ -1,0 +1,20 @@
+<router-outlet />
+@if (toast.confirmMessage()) {
+  <div class="modal" (click)="toast.cancelConfirm()">
+    <div role="alertdialog" (click)="$event.stopPropagation()">
+      <h3>Confirm</h3><p>{{ toast.confirmMessage() }}</p>
+      <div class="row"><button class="btn ghost" (click)="toast.cancelConfirm()">No</button><button class="btn" (click)="toast.acceptConfirm()">Yes</button></div>
+    </div>
+  </div>
+}
+@if (toast.successMessage()) {
+  <div class="modal" (click)="toast.dismissSuccess()">
+    <div class="okbox" role="status" (click)="$event.stopPropagation()">
+      <i class="fa-solid fa-circle-check"></i><h3>Success</h3><p>{{ toast.successMessage() }}</p><br>
+      <button class="btn" (click)="toast.dismissSuccess()">OK</button>
+      <div class="timer"></div>
+    </div>
+  </div>
+}
+@if (toast.infoMessage()) { <div class="toast info" role="status"><i class="fa-solid fa-bell"></i> {{ toast.infoMessage() }}</div> }
+@if (toast.errorMessage()) { <div class="toast err" role="alert">{{ toast.errorMessage() }}</div> }

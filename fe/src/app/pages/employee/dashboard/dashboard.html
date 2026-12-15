@@ -1,0 +1,19 @@
+<h1>Dashboard</h1><p class="sub">Welcome, {{ authService.user()?.name }}</p>
+<div class="dash">
+  <div>
+    <section class="card">
+      <h3>About Service Day</h3>
+      <p>Service Day is our annual Corporate Social Responsibility (CSR) program where employees contribute their time and skills to partner Non-Governmental Organizations (NGOs).</p><br>
+      <p>Browse the available activities, check the remaining slots and the registration cut-off, then register for the one that suits you. You can cancel your registration from My Registrations until the cut-off date.</p><br>
+      <p>Your volunteer hours: <b>{{ authService.user()?.volunteerHours }}</b></p><br>
+      <a class="btn" routerLink="/employee/activities">Browse activities</a>
+    </section>
+    <section class="card">
+      <h3>Announcement</h3>
+      @for (announcement of announcements(); track $index) {
+        <div class="an"><i [class]="'fa-solid ' + announcement.icon"></i><div>{{ announcement.text }}</div></div>
+      } @empty { <p class="sub">No announcements.</p> }
+    </section>
+  </div>
+  <app-analysis mode="employee" />
+</div>
