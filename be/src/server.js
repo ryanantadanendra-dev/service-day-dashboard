@@ -8,20 +8,6 @@ const { pool } = require("./db");
 const { HttpError } = require("./http");
 const { runReminderJob } = require("./services/communication");
 const lookups = require("./routes/lookups");
-const cors = require("cors");
-
-const corsOptions = {
-  origin: [
-    "http://localhost:4200",
-    "https://service-day-dashboard.vercel.app", // Replace with your exact Angular Vercel URL (no trailing slash)
-  ],
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-  credentials: true,
-};
-
-app.use(cors(corsOptions));
-app.options("*", cors(corsOptions));
 
 if (!config.databaseUrl)
   throw new Error(
@@ -31,10 +17,23 @@ if (!config.jwtSecret || config.jwtSecret.length < 32)
   throw new Error("JWT_SECRET must be set and at least 32 characters long.");
 
 const app = express();
-app.set("trust proxy", 1); // behind the hosting platform's proxy (needed for correct client IPs in rate limiting)
+app.set("trust proxy", 1);
+
+const corsOptions = {
+  origin: ["http://localhost:4200", "https://service-day-dashboard.vercel.app"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+  optionsSuccessStatus: 204,
+};
+
+// 1. CORS harus paling atas sebelum helmet & route lainnya
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
+
 app.use(helmet());
-app.use(cors({ origin: config.frontendOrigins }));
-app.use(express.json({ limit: "2mb" })); // activity images are sent as small (resized) data URLs
+app.use(express.json({ limit: "2mb" }));
+
 app.use(
   "/api/auth/login",
   rateLimit({
@@ -46,6 +45,7 @@ app.use(
   }),
 );
 
+// 2. Routes (semua menggunakan prefix /api)
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/users", require("./routes/users"));
 app.use("/api/departments", lookups.departments);
@@ -62,7 +62,7 @@ app.use((request, response) =>
   response.status(404).json({ message: "Route not found" }),
 );
 
-// Central error handler: HttpError -> its status; a few PostgreSQL errors -> friendly messages; the rest -> 500.
+// Central error handler
 app.use((error, request, response, next) => {
   if (error instanceof HttpError)
     return response.status(error.status).json({ message: error.message });
@@ -92,21 +92,27 @@ app.use((error, request, response, next) => {
   });
 });
 
-app.listen(config.port, async () => {
-  console.log(`Service Day API listening on port ${config.port}`);
-  try {
-    await pool.query("select 1");
-    console.log("Database connection OK");
-  } catch (error) {
-    console.error("Database connection FAILED:", error.message);
-  }
-  // Scheduled reminders (Use Case 5): once at start-up, then every 15 minutes while the server is awake.
-  const runJob = () =>
-    runReminderJob()
-      .then(
-        (sent) => sent && console.log(`Reminder job: ${sent} reminder(s) sent`),
-      )
-      .catch((error) => console.error("Reminder job failed:", error.message));
-  setTimeout(runJob, 5000);
-  cron.schedule("*/15 * * * *", runJob, { timezone: config.timezone });
-});
+// 3. Jalankan listen() dan cron hanya saat bukan di lingkungan Vercel Serverless
+if (!process.env.VERCEL) {
+  app.listen(config.port, async () => {
+    console.log(`Service Day API listening on port ${config.port}`);
+    try {
+      await pool.query("select 1");
+      console.log("Database connection OK");
+    } catch (error) {
+      console.error("Database connection FAILED:", error.message);
+    }
+    const runJob = () =>
+      runReminderJob()
+        .then(
+          (sent) =>
+            sent && console.log(`Reminder job: ${sent} reminder(s) sent`),
+        )
+        .catch((error) => console.error("Reminder job failed:", error.message));
+    setTimeout(runJob, 5000);
+    cron.schedule("*/15 * * * *", runJob, { timezone: config.timezone });
+  });
+}
+
+// 4. Wajib diekspor agar Vercel Serverless bisa menjalankannya
+module.exports = app;
