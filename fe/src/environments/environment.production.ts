@@ -4,5 +4,5 @@
  */
 export const environment = {
   production: true,
-  apiUrl: "https://service-day-dashboard-be.vercel.app",
+  apiUrl: "https://service-day-dashboard-be.vercel.app/api",
 };
