@@ -1,38 +1,97 @@
 <div class="shell" [class.open]="isSidebarOpen">
   <div class="backdrop" (click)="isSidebarOpen = false"></div>
   <aside class="side">
-    <div class="brand"><i class="fa-solid fa-hand-holding-heart"></i> Service Day</div>
+    <div class="brand">
+      <i class="fa-solid fa-hand-holding-heart"></i> Service Day
+    </div>
     <nav>
       @for (menuItem of menuItems; track menuItem.path) {
-        <a [routerLink]="menuItem.path" routerLinkActive="active" (click)="isSidebarOpen = false"><i [class]="'fa-solid ' + menuItem.icon"></i> {{ menuItem.label }}</a>
+      <a
+        [routerLink]="menuItem.path"
+        routerLinkActive="active"
+        (click)="isSidebarOpen = false"
+        ><i [class]="'fa-solid ' + menuItem.icon"></i> {{ menuItem.label }}</a
+      >
       }
     </nav>
-    <a class="logout" (click)="authService.logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    <a class="logout" (click)="authService.logout()"
+      ><i class="fa-solid fa-right-from-bracket"></i> Logout</a
+    >
   </aside>
   <main>
     <header class="top">
-      <button class="btn ghost menu" (click)="isSidebarOpen = !isSidebarOpen" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      <button
+        class="btn ghost menu"
+        (click)="isSidebarOpen = !isSidebarOpen"
+        aria-label="Menu"
+      >
+        <i class="fa-solid fa-bars"></i>
+      </button>
       <div class="top-right">
         <div class="notification-wrapper">
-          <button type="button" class="bell" [class.ringing]="notificationService.unreadCount() > 0" (click)="isNotificationPanelOpen = !isNotificationPanelOpen" aria-label="Notifications" [attr.aria-expanded]="isNotificationPanelOpen">
+          <button
+            type="button"
+            class="bell"
+            [class.ringing]="notificationService.unreadCount() > 0"
+            (click)="isNotificationPanelOpen = !isNotificationPanelOpen"
+            aria-label="Notifications"
+            [attr.aria-expanded]="isNotificationPanelOpen"
+          >
             <i class="fa-regular fa-bell"></i>
-            @if (notificationService.unreadCount() > 0) { <span class="bell-badge">{{ notificationService.unreadCount() > 99 ? '99+' : notificationService.unreadCount() }}</span> }
+            @if (notificationService.unreadCount() > 0) {
+            <span class="bell-badge"
+              >{{ notificationService.unreadCount() > 99 ? '99+' :
+              notificationService.unreadCount() }}</span
+            >
+            }
           </button>
           @if (isNotificationPanelOpen) {
-            <div class="notification-panel" role="dialog" aria-label="Notifications">
-              <div class="panel-header"><strong>Notifications</strong><button type="button" class="link-button" [disabled]="!notificationService.unreadCount()" (click)="notificationService.markAllAsRead()">Mark all as read</button></div>
-              <div class="panel-list">
-                @for (notification of notificationService.visibleNotifications(); track notification.id) {
-                  <button type="button" class="notification-item" [class.unread]="notificationService.isUnread(notification)" [class.urgent]="notification.isUrgent" (click)="notificationService.markAsRead(notification)">
-                    <i [class]="'fa-solid ' + notification.icon"></i>
-                    <span class="notification-text"><strong>{{ notification.title }}</strong>@if (notification.isUrgent) { <em class="urgent-tag">Urgent</em> }<span>{{ notification.message }}</span><small>{{ timeAgo(notification.createdAt) }}</small></span>
-                  </button>
-                } @empty { <p class="panel-empty">No notifications yet.</p> }
-              </div>
+          <div
+            class="notification-panel"
+            role="dialog"
+            aria-label="Notifications"
+          >
+            <div class="panel-header">
+              <strong>Notifications</strong
+              ><button
+                type="button"
+                class="link-button"
+                [disabled]="!notificationService.unreadCount()"
+                (click)="notificationService.markAllAsRead()"
+              >
+                Mark all as read
+              </button>
             </div>
+            <div class="panel-list">
+              @for (notification of notificationService.visibleNotifications();
+              track notification.id) {
+              <button
+                type="button"
+                class="notification-item"
+                [class.unread]="notificationService.isUnread(notification)"
+                [class.urgent]="notification.isUrgent"
+                (click)="notificationService.markAsRead(notification)"
+              >
+                <i [class]="'fa-solid ' + notification.icon"></i>
+                <span class="notification-text"
+                  ><strong>{{ notification.title }}</strong>@if
+                  (notification.isUrgent) {
+                  <em class="urgent-tag">Urgent</em> }<span
+                    >{{ notification.message }}</span
+                  ><small>{{ timeAgo(notification.createdAt) }}</small></span
+                >
+              </button>
+              } @empty {
+              <p class="panel-empty">No notifications yet.</p>
+              }
+            </div>
+          </div>
           }
         </div>
-        <span><i class="fa-regular fa-user"></i> {{ authService.user()?.name }} <small class="badge">{{ authService.user()?.role }}</small></span>
+        <span
+          ><i class="fa-regular fa-user"></i> {{ authService.user()?.name }}
+          <small class="badge">{{ authService.user()?.role }}</small></span
+        >
       </div>
     </header>
     <router-outlet />
