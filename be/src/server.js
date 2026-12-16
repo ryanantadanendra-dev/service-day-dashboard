@@ -8,6 +8,20 @@ const { pool } = require("./db");
 const { HttpError } = require("./http");
 const { runReminderJob } = require("./services/communication");
 const lookups = require("./routes/lookups");
+const cors = require("cors");
+
+const corsOptions = {
+  origin: [
+    "http://localhost:4200",
+    "https://service-day-dashboard.vercel.app", // Replace with your exact Angular Vercel URL (no trailing slash)
+  ],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 
 if (!config.databaseUrl)
   throw new Error(
@@ -73,11 +87,9 @@ app.use((error, request, response, next) => {
       .status(400)
       .json({ message: "Invalid value in the request" });
   console.error(error);
-  response
-    .status(500)
-    .json({
-      message: config.isProduction ? "Internal server error" : error.message,
-    });
+  response.status(500).json({
+    message: config.isProduction ? "Internal server error" : error.message,
+  });
 });
 
 app.listen(config.port, async () => {
