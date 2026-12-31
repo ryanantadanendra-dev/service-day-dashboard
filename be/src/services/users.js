@@ -1,4 +1,4 @@
-const { query, queryOne } = require('../db');
+const { query, queryOne } = require("../db");
 
 /** User with department name and volunteer hours (= duration of the activities the user actually attended). */
 const USER_SELECT = `
@@ -7,12 +7,18 @@ const USER_SELECT = `
   from users u left join departments d on d.id = u.department_id`;
 
 const fetchUsers = () => query(`${USER_SELECT} order by u.name`);
-const fetchUser = id => queryOne(`${USER_SELECT} where u.id = $1`, [id]);
+const fetchUser = (id) => queryOne(`${USER_SELECT} where u.id = $1`, [id]);
 
 /** Super Admin manages Admin and Employee accounts; Admin manages Employee accounts only. Super Admins are never editable here. */
-const canManageUser = (actor, targetRole) => actor.role === 'Super Admin' ? targetRole !== 'Super Admin' : targetRole === 'Employee';
+const canManageUser = (actor, targetRole) =>
+  actor.role === "Super Admin"
+    ? targetRole !== "Super Admin"
+    : targetRole === "Employee";
 
 /** Roles the actor may assign: Super Admin any role, Admin only Employee. */
-const assignableRoles = actor => actor.role === 'Super Admin' ? ['Employee', 'Admin', 'Super Admin'] : ['Employee'];
+const assignableRoles = (actor) =>
+  actor.role === "Super Admin"
+    ? ["Employee", "Admin", "Super Admin"]
+    : ["Employee"];
 
 module.exports = { fetchUsers, fetchUser, canManageUser, assignableRoles };

@@ -1,6 +1,8 @@
-const nodemailer = require('nodemailer');
+const nodemailer = require("nodemailer");
 
-const isConfigured = Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+const isConfigured = Boolean(
+  process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS,
+);
 const transporter = isConfigured
   ? nodemailer.createTransport({
       host: process.env.SMTP_HOST,
@@ -10,7 +12,14 @@ const transporter = isConfigured
     })
   : null;
 
-const escapeHtml = text => String(text).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+const escapeHtml = (text) =>
+  String(text).replace(
+    /[&<>"']/g,
+    (character) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        character
+      ],
+  );
 
 /**
  * Sends an e-mail with Nodemailer. Never throws: the result tells the caller what happened.
@@ -19,18 +28,24 @@ const escapeHtml = text => String(text).replace(/[&<>"']/g, character => ({ '&':
  */
 async function sendMail({ to, bcc, subject, text }) {
   if (!transporter) {
-    console.log(`[mail skipped: SMTP not configured] to=${to ?? '(bcc)'} subject="${subject}"`);
-    return { status: 'skipped' };
+    console.log(
+      `[mail skipped: SMTP not configured] to=${to ?? "(bcc)"} subject="${subject}"`,
+    );
+    return { status: "skipped" };
   }
   try {
     await transporter.sendMail({
-      from: process.env.MAIL_FROM || process.env.SMTP_USER, to, bcc, subject, text,
+      from: process.env.MAIL_FROM || process.env.SMTP_USER,
+      to,
+      bcc,
+      subject,
+      text,
       html: `<div style="font-family:Arial,sans-serif;max-width:560px"><h2 style="color:#F15419">${escapeHtml(subject)}</h2><p style="white-space:pre-line">${escapeHtml(text)}</p><hr><small>Service Day Dashboard</small></div>`,
     });
-    return { status: 'sent' };
+    return { status: "sent" };
   } catch (error) {
-    console.error('[mail failed]', error.message);
-    return { status: 'failed', error: error.message };
+    console.error("[mail failed]", error.message);
+    return { status: "failed", error: error.message };
   }
 }
 

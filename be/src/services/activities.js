@@ -1,5 +1,5 @@
-const { query } = require('../db');
-const { timezone } = require('../config');
+const { query } = require("../db");
+const { timezone } = require("../config");
 
 /** Registrations in these statuses do not occupy a slot. */
 const ACTIVE_REGISTRATION_SQL = `status not in ('Cancelled', 'Rejected')`;
@@ -28,39 +28,81 @@ const ACTIVITY_SELECT = `
 
 /** Badge shown to users: Open, Almost (under 20% of slots left), Full, Closed, Cancelled or Completed. */
 function getStatusLabel(activity) {
-  if (activity.status === 'Cancelled' || activity.status === 'Completed') return activity.status;
-  if (activity.status === 'Closed' || !activity.ngoIsActive || activity.isCutoffPassed) return 'Closed';
-  if (activity.availableSlots === 0) return 'Full';
-  return activity.availableSlots < activity.totalSlots * 0.2 ? 'Almost' : 'Open';
+  if (activity.status === "Cancelled" || activity.status === "Completed")
+    return activity.status;
+  if (
+    activity.status === "Closed" ||
+    !activity.ngoIsActive ||
+    activity.isCutoffPassed
+  )
+    return "Closed";
+  if (activity.availableSlots === 0) return "Full";
+  return activity.availableSlots < activity.totalSlots * 0.2
+    ? "Almost"
+    : "Open";
 }
 
 /** Accepts registrations only when Open, the NGO is verified (active), slots remain and the cut-off has not passed. */
-const isOpenForRegistration = activity =>
-  activity.status === 'Open' && activity.ngoIsActive && activity.availableSlots > 0 && !activity.isCutoffPassed;
+const isOpenForRegistration = (activity) =>
+  activity.status === "Open" &&
+  activity.ngoIsActive &&
+  activity.availableSlots > 0 &&
+  !activity.isCutoffPassed;
 
 function decorate(activity, { hideCheckInCode = false } = {}) {
-  const result = { ...activity, statusLabel: getStatusLabel(activity), isOpenForRegistration: isOpenForRegistration(activity) };
+  const result = {
+    ...activity,
+    statusLabel: getStatusLabel(activity),
+    isOpenForRegistration: isOpenForRegistration(activity),
+  };
   if (hideCheckInCode) delete result.checkInCode;
   return result;
 }
 
 /** @param run query function (the pool's `query` or a transaction's `query`) */
-async function fetchActivities(run = query, { id = null, onlyActiveNgos = false, hideCheckInCode = false } = {}) {
-  const conditions = []; const params = [];
-  if (id !== null) { params.push(id); conditions.push(`a.id = $${params.length}`); }
-  if (onlyActiveNgos) conditions.push('n.is_active');
-  const rows = await run(`${ACTIVITY_SELECT} ${conditions.length ? 'where ' + conditions.join(' and ') : ''} order by a.activity_date, a.id`, params);
-  return rows.map(row => decorate(row, { hideCheckInCode }));
+async function fetchActivities(
+  run = query,
+  { id = null, onlyActiveNgos = false, hideCheckInCode = false } = {},
+) {
+  const conditions = [];
+  const params = [];
+  if (id !== null) {
+    params.push(id);
+    conditions.push(`a.id = $${params.length}`);
+  }
+  if (onlyActiveNgos) conditions.push("n.is_active");
+  const rows = await run(
+    `${ACTIVITY_SELECT} ${conditions.length ? "where " + conditions.join(" and ") : ""} order by a.activity_date, a.id`,
+    params,
+  );
+  return rows.map((row) => decorate(row, { hideCheckInCode }));
 }
 
 /** 8 characters without look-alikes (no 0/O, 1/I), easy to read out and type. */
 function generateCheckInCode() {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const randomBytes = require('crypto').randomBytes(8);
-  return Array.from(randomBytes, byte => alphabet[byte % alphabet.length]).join('');
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const randomBytes = require("crypto").randomBytes(8);
+  return Array.from(
+    randomBytes,
+    (byte) => alphabet[byte % alphabet.length],
+  ).join("");
 }
 
 /** Compares codes ignoring case, spaces and hyphens; also accepts a pasted check-in link. */
-const normalizeCheckInCode = text => String(text).trim().split('/').filter(Boolean).pop()?.replace(/[^a-z0-9]/gi, '').toUpperCase() ?? '';
+const normalizeCheckInCode = (text) =>
+  String(text)
+    .trim()
+    .split("/")
+    .filter(Boolean)
+    .pop()
+    ?.replace(/[^a-z0-9]/gi, "")
+    .toUpperCase() ?? "";
 
-module.exports = { ACTIVE_REGISTRATION_SQL, fetchActivities, getStatusLabel, isOpenForRegistration, generateCheckInCode, normalizeCheckInCode };
+module.exports = {
+  ACTIVE_REGISTRATION_SQL,
+  fetchActivities,
+  getStatusLabel,
+  isOpenForRegistration,
+  generateCheckInCode,
+  normalizeCheckInCode,
+};

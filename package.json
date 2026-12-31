@@ -1,0 +1,6 @@
+{
+  "devDependencies": {
+    "@types/jasmine": "^7.0.0",
+    "jasmine-core": "^7.1.0"
+  }
+}
